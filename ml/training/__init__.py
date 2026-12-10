@@ -1,4 +1,4 @@
-﻿"""Dataset annotation, leak-free splitting, feature bundling, and MLflow training."""
+"""Dataset annotation, leak-free splitting, feature bundling, and MLflow training."""
 
 from ml.training.annotations import (
     AnnotationRecord,
