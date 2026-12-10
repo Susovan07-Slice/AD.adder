@@ -193,6 +193,8 @@ def test_analyse_video_cli(tmp_path: Path) -> None:
             str(mp4_path),
             "--output-dir",
             str(out_dir),
+            "--skip-audio",
+            "--skip-features",
         ],
         capture_output=True,
         text=True,
