@@ -16,6 +16,7 @@ from ml.core.config import load_config
 from ml.core.device import DeviceManager
 from ml.event_detection import run_candidate_generation_and_adaptive_sampling
 from ml.feature_extraction import run_feature_extraction
+from ml.ranking import analyze_video_end_to_end
 from ml.video_processing import run_video_preprocessing
 
 
@@ -62,6 +63,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Skip Stage 2-3 candidate generation and adaptive dense sampling.",
     )
+    parser.add_argument(
+        "--skip-ranking",
+        action="store_true",
+        help="Skip Stage 5-6 prediction, final ranking, and preview clip export.",
+    )
     return parser
 
 
@@ -69,6 +75,19 @@ def main() -> int:
     """Execute configured analysis stages and print JSON summary."""
     args = build_parser().parse_args()
     cfg = load_config(config_path=args.config)
+
+    # Full end-to-end execution when no stage-skipping flags are passed
+    if not (args.skip_audio or args.skip_features or args.skip_candidates or args.skip_ranking):
+        result = analyze_video_end_to_end(
+            video_path=args.input,
+            cfg=cfg,
+            output_dir=args.output_dir,
+            force_recompute=args.force,
+            generate_previews=True,
+        )
+        print(json.dumps(result.to_dict(), indent=2))
+        return 0
+
     device_manager = DeviceManager(
         requested_device=cfg.runtime.device,
         use_mixed_precision=cfg.runtime.use_mixed_precision,

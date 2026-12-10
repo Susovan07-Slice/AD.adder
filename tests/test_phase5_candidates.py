@@ -333,6 +333,7 @@ candidates:
             str(cfg_path),
             "--output-dir",
             str(out_dir),
+            "--skip-ranking",
         ],
         capture_output=True,
         text=True,
