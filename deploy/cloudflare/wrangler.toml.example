@@ -1,0 +1,9 @@
+# Example Cloudflare Wrangler configuration for optional edge gateway.
+# Copy to wrangler.toml locally and set secrets via `wrangler secret put`:
+#   wrangler secret put BACKEND_ORIGIN
+#   wrangler secret put GATEWAY_BEARER_TOKEN
+
+name = "ad-adder-edge-gateway"
+main = "worker.ts"
+compatibility_date = "2026-01-01"
+

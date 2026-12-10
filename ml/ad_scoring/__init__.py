@@ -1,4 +1,4 @@
-﻿"""Model B: Advertisement Opportunity Prediction (Rule baseline, XGBoost, and Neural Ranker)."""
+"""Model B: Advertisement Opportunity Prediction (Rule baseline, XGBoost, and Neural Ranker)."""
 
 from ml.ad_scoring.baseline_xgb import OpportunityXGBBaseline, rule_based_opportunity_score
 from ml.ad_scoring.features import (

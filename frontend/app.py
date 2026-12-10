@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -19,10 +20,25 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from ml.core.config import load_config
-from ml.core.paths import safe_temp_dir
-from ml.ranking import analyze_video_end_to_end
-from ml.ranking.exporter import CSV_COLUMNS
+CSV_COLUMNS: tuple[str, ...] = (
+    "rank",
+    "candidate_id",
+    "recommended_timestamp_sec",
+    "insertion_window_start_sec",
+    "insertion_window_end_sec",
+    "estimated_reveal_sec",
+    "reveal_proximity_sec",
+    "predicted_event",
+    "event_probability",
+    "anticipation_score",
+    "opportunity_probability",
+    "opportunity_category",
+    "interruption_risk_score",
+    "interruption_risk_category",
+    "final_opportunity_score",
+    "preview_clip_path",
+    "explanation",
+)
 
 
 def format_timestamp(seconds: float) -> str:
@@ -165,6 +181,10 @@ def _run_standalone_local(
     progress_bar: Any,
     status_box: Any,
 ) -> dict[str, Any]:
+    from ml.core.config import load_config
+    from ml.core.paths import safe_temp_dir
+    from ml.ranking import analyze_video_end_to_end
+
     cfg = load_config()
     cfg.ranking.min_ad_spacing_sec = float(min_spacing)
     cfg.ranking.max_recommendations = int(max_recs)
@@ -213,12 +233,17 @@ def render_app() -> None:
 
     with st.sidebar:
         st.header("Analysis Settings")
+        env_backend_url = os.getenv("AD_ADDER_BACKEND_URL", "").strip()
+        default_mode_idx = 1 if env_backend_url else 0
         exec_mode = st.radio(
             "Execution Mode",
             options=["Standalone Local ML", "FastAPI Backend"],
-            index=0,
+            index=default_mode_idx,
         )
-        backend_url = st.text_input("FastAPI URL", value="http://127.0.0.1:8000")
+        backend_url = st.text_input(
+            "FastAPI URL",
+            value=env_backend_url or "http://127.0.0.1:8000",
+        )
         min_spacing = st.number_input("Min Ad Spacing (sec)", min_value=0.0, value=180.0, step=15.0)
         max_recs = st.slider("Max Recommendations", min_value=1, max_value=15, value=8)
         min_opp = st.slider("Min Opportunity Score", min_value=0.0, max_value=1.0, value=0.35, step=0.05)

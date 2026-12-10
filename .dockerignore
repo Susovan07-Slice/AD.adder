@@ -1,0 +1,35 @@
+# Secrets & Local Env
+.env
+.env.*
+!.env.example
+
+# Git & Virtual Envs
+.git/
+.gitignore
+.venv/
+venv/
+env/
+
+# Caches & Bytecode
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Heavy Data, Model Weights & Logs (mounted as volumes in Compose)
+data/raw/
+data/processed/
+data/cache/
+data/uploads/
+models/weights/
+models/checkpoints/
+experiments/mlartifacts/
+experiments/mlflow.db
+logs/
+tmp/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+

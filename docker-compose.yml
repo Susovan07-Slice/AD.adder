@@ -1,0 +1,46 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ad-adder-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AD_ADDER_DEVICE: ${AD_ADDER_DEVICE:-auto}
+      AD_ADDER_ENABLE_GEMINI: ${AD_ADDER_ENABLE_GEMINI:-false}
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./experiments:/app/experiments
+      - ./configs:/app/configs
+      - ./logs:/app/logs
+    restart: unless-stopped
+    # Uncomment below when running with NVIDIA Container Toolkit on a GPU host:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: ad-adder-frontend
+    ports:
+      - "8501:8501"
+    environment:
+      AD_ADDER_BACKEND_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped
+
